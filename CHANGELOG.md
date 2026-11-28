@@ -1,17 +1,5 @@
 # Changelog
 
-## Unreleased
-
-### Changed
-
-* Require Python 3.11.5 or newer so patched dependencies can be installed.
-
-### Fixed
-
-* Remove the artist mypy exclusions by correcting overlay, polar axes, and progress-label types without changing chart output (#86).
-* Update Pillow, Soup Sieve, filelock, and Tornado in the lockfile to address all 60 open Dependabot alerts.
-* Update Jupyter Server to address the additional vulnerability found by dependency auditing.
-
 ## [0.5.0](https://github.com/giocaizzi/btc-cycles/compare/v0.4.1...v0.5.0) (2026-10-11)
 
 
