@@ -53,13 +53,13 @@ class ProgressLabels:
 
     def _create_labels(self, bitcoin: "Bitcoin") -> None:
         """Create labels for [0, 0.25, 0.50, 0.75] percent of cycle progress."""
-        self.labels: list[pd.DataFrame] = []
         self._get_moments(bitcoin)
 
     def _get_moments(self, bitcoin: "Bitcoin") -> None:
         """Get moments for each progress value."""
+        moments: list[pd.DataFrame] = []
         for progress in [0.00, 0.25, 0.50, 0.75]:
-            self.labels.append(
+            moments.append(
                 bitcoin.prices[
                     abs((bitcoin.prices["cycle_progress"] - progress)) < 0.0005
                 ]
@@ -67,13 +67,11 @@ class ProgressLabels:
                 .first()
                 .reset_index()
             )
-        self.labels = pd.concat(self.labels)
+        labels = pd.concat(moments)
 
-        self.labels["cycle_progress"] = self.labels["cycle_progress"].apply(
-            lambda x: round(x, 2)
-        )
+        labels["cycle_progress"] = labels["cycle_progress"].apply(lambda x: round(x, 2))
         # keep only the last date per progress milestone
-        self.labels = self.labels.groupby("cycle_progress")["Date"].apply(
+        self.labels: pd.Series = labels.groupby("cycle_progress")["Date"].apply(
             lambda x: x.dt.strftime("%d-%m-%Y").to_list()[-1]
         )
 

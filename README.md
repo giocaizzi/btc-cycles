@@ -42,6 +42,8 @@ fig.write_html("bitcoin.html")
 
 ## Installation
 
+Requires Python 3.11.5 or newer.
+
 ```bash
 pip install btc-cycles
 ```

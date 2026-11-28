@@ -3,11 +3,14 @@
 import copy
 import datetime
 from importlib.metadata import version
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, cast
 
 import matplotlib.colors as mcolors
 import matplotlib.pyplot as plt
 import numpy as np
+from matplotlib.cm import ScalarMappable
+from matplotlib.figure import Figure
+from matplotlib.projections.polar import PolarAxes
 from scipy.stats import gaussian_kde
 
 from .radial_mapping import coin_tick_labels, map_to_btc_radial
@@ -54,7 +57,7 @@ class StaticArtist:
     def plot(
         self,
         from_date: str | datetime.datetime | None,
-    ) -> plt.Figure:
+    ) -> Figure:
         """Render the polar chart.
 
         Args:
@@ -63,9 +66,8 @@ class StaticArtist:
         Returns:
             The matplotlib figure.
         """
-        self.f, self.axes = plt.subplots(
-            1, 1, subplot_kw=dict(polar=True), figsize=(10, 10)
-        )
+        self.f, axes = plt.subplots(1, 1, subplot_kw=dict(polar=True), figsize=(10, 10))
+        self.axes = cast(PolarAxes, axes)
         self.f.set_facecolor(self.theme["background"])
         self.axes.set_facecolor(self.theme["background"])
 
@@ -96,10 +98,7 @@ class StaticArtist:
 
     def add_watermark(self) -> None:
         """Add creation date and copyright watermark."""
-        try:
-            date = datetime.datetime.now(datetime.UTC)
-        except AttributeError:
-            date = datetime.datetime.utcnow()
+        date = datetime.datetime.now(datetime.timezone.utc)
         date_text = date.strftime("%Y-%m-%d %H:%M UTC")
         self.axes.annotate(
             (f"{date_text}\n© giocaizzi/btc-cycles : {version('btc-cycles')}"),
@@ -135,6 +134,7 @@ class StaticArtist:
 
     def _filter_overlay(self, from_date: str | datetime.datetime | None) -> None:
         """Filter overlay data by from_date."""
+        assert self.overlay is not None
         if from_date is not None:
             self.overlay_display = self.overlay.prices[
                 self.overlay.prices.Date >= from_date
@@ -144,6 +144,7 @@ class StaticArtist:
 
     def add_overlay_data(self) -> None:
         """Plot overlay coin scatter data."""
+        assert self.overlay is not None
         btc_close_min = self.display_data["Close"].min()
         mapped_r = map_to_btc_radial(self.overlay_display["Close"], btc_close_min)
 
@@ -172,6 +173,7 @@ class StaticArtist:
 
     def add_overlay_now_marker(self) -> None:
         """Add current overlay coin price marker."""
+        assert self.overlay is not None
         last = self.overlay_display.iloc[-1]
         btc_close_min = self.display_data["Close"].min()
         mapped_r = map_to_btc_radial(self.overlay_display["Close"], btc_close_min)
@@ -189,6 +191,7 @@ class StaticArtist:
 
     def add_overlay_aths(self) -> None:
         """Add overlay coin all-time high markers."""
+        assert self.overlay is not None
         aths = self.overlay_display[self.overlay_display["distance_ath_perc"] == 0]
         if aths.empty:
             return
@@ -207,6 +210,7 @@ class StaticArtist:
 
     def add_overlay_min(self) -> None:
         """Add overlay coin minimum price marker."""
+        assert self.overlay is not None
         min_idx = self.overlay_display["Close"].idxmin()
         min_row = self.overlay_display.loc[min_idx]
         btc_close_min = self.display_data["Close"].min()
@@ -224,6 +228,7 @@ class StaticArtist:
 
     def add_overlay_axis_labels(self) -> None:
         """Add alt-coin price tick labels on the opposite side of the chart."""
+        assert self.overlay is not None
         grid_intervals = [
             0.001,
             0.01,
@@ -436,7 +441,7 @@ class StaticArtist:
         from matplotlib.lines import Line2D
         from matplotlib.patches import Patch
 
-        proxies = [
+        proxies: list[Line2D | Patch] = [
             Line2D([], [], marker="o", color="grey", markersize=3, linestyle="None"),
             Line2D(
                 [],
@@ -528,7 +533,7 @@ class StaticArtist:
         """Add distance-from-ATH colorbar."""
         from mpl_toolkits.axes_grid1.inset_locator import inset_axes
 
-        sm = plt.cm.ScalarMappable(cmap=self.colorbar.cmap, norm=self.colorbar.norm)
+        sm = ScalarMappable(cmap=self.colorbar.cmap, norm=self.colorbar.norm)
         inset_ax = inset_axes(
             self.axes,
             width="2.5%",
