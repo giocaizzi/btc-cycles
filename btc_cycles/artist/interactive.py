@@ -251,6 +251,7 @@ class InteractiveArtist:
 
     def _add_overlay_data(self) -> None:
         """Add overlay coin scatter trace."""
+        assert self.overlay is not None
         btc_close_min = self.display_data["Close"].min()
         mapped_r = map_to_btc_radial(self.overlay_display["Close"], btc_close_min)
         theta_deg = self.overlay_display["cycle_progress"] * 360
@@ -304,6 +305,7 @@ class InteractiveArtist:
 
     def _add_overlay_now_marker(self) -> None:
         """Add current overlay coin price marker."""
+        assert self.overlay is not None
         last = self.overlay_display.iloc[-1]
         btc_close_min = self.display_data["Close"].min()
         mapped_r = map_to_btc_radial(self.overlay_display["Close"], btc_close_min)
@@ -331,6 +333,7 @@ class InteractiveArtist:
 
     def _add_overlay_aths(self) -> None:
         """Add overlay coin all-time high markers."""
+        assert self.overlay is not None
         aths = self.overlay_display[self.overlay_display["distance_ath_perc"] == 0]
         if aths.empty:
             return
@@ -363,6 +366,7 @@ class InteractiveArtist:
 
     def _add_overlay_min(self) -> None:
         """Add overlay coin minimum price marker."""
+        assert self.overlay is not None
         min_idx = self.overlay_display["Close"].idxmin()
         min_row = self.overlay_display.loc[min_idx]
         btc_close_min = self.display_data["Close"].min()
@@ -597,10 +601,7 @@ class InteractiveArtist:
         )
 
         # build watermark text
-        try:
-            date = datetime.datetime.now(datetime.UTC)
-        except AttributeError:
-            date = datetime.datetime.utcnow()
+        date = datetime.datetime.now(datetime.timezone.utc)
         date_text = date.strftime("%Y-%m-%d %H:%M UTC")
         watermark = f"{date_text} | btc-cycles : {version('btc-cycles')}"
 
