@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.0.0](https://github.com/giocaizzi/btc-cycles/compare/v0.5.0...v1.0.0) (2026-11-28)
+
+
+### ⚠ BREAKING CHANGES
+
+* **deps:** Python 3.11.5 or newer is required to install patched dependencies. Fixes #86 Co-Authored-By: openai-codex/gpt-6.1-sol <noreply@openai.com>
+
+### Fixed
+
+* **deps:** remediate vulnerabilities and type-check artists ([#152](https://github.com/giocaizzi/btc-cycles/issues/152)) ([ae80335](https://github.com/giocaizzi/btc-cycles/commit/ae8033538acdb25ae555b6f795a4d12cde6324d0))
+
 ## [0.5.0](https://github.com/giocaizzi/btc-cycles/compare/v0.4.1...v0.5.0) (2026-10-11)
 
 

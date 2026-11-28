@@ -228,7 +228,7 @@ css = [
 
 [[package]]
 name = "btc-cycles"
-version = "0.5.0"
+version = "1.0.0"
 source = { editable = "." }
 dependencies = [
     { name = "cryptocmd" },
